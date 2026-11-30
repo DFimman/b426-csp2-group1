@@ -55,16 +55,15 @@ public class SalesReportsView {
     // Displays all Admin reports and catches report errors without exiting the app.
     public void handleMenu(int adminId) {
         while (true) {
-            ConsoleOutput.clearScreen();
-            System.out.println("\n===== SALES REPORTS AND ANALYTICS =====");
-            System.out.println("1. View All Completed Sales");
-            System.out.println("2. Daily Sales Report");
-            System.out.println("3. Weekly Sales Report (Monday - Sunday)");
-            System.out.println("4. Monthly Sales Report");
-            System.out.println("5. Top-Selling Products");
-            System.out.println("0. Back");
+            ConsoleOutput.menuHeader("SALES REPORTS AND ANALYTICS");
+            System.out.println("  1. View All Completed Sales");
+            System.out.println("  2. Daily Sales Report");
+            System.out.println("  3. Weekly Sales Report (Monday - Sunday)");
+            System.out.println("  4. Monthly Sales Report");
+            System.out.println("  5. Top-Selling Products");
+            System.out.println("\n  0. Back");
             try {
-                int choice = input.integer("Choose an option: ");
+                int choice = input.menuChoice("Choose an option: ");
                 if (choice == 0) return;
                 switch (choice) {
                     case 1 -> allSales(adminId);

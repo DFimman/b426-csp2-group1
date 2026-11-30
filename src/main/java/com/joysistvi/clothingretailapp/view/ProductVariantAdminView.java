@@ -31,18 +31,17 @@ public class ProductVariantAdminView {
     // Displays Admin operations while keeping permanent deletion off the menu.
     public void handleMenu() {
         while (true) {
-            ConsoleOutput.clearScreen();
-            System.out.println("\n===== MANAGE PRODUCT VARIANTS =====");
-            System.out.println("1. View Active Variants");
-            System.out.println("2. View Archived Variants");
-            System.out.println("3. Create Variant");
-            System.out.println("4. Update Variant");
-            System.out.println("5. Search Variants by SKU");
-            System.out.println("6. Archive Variant");
-            System.out.println("7. Restore Variant");
-            System.out.println("0. Back");
+            ConsoleOutput.menuHeader("MANAGE PRODUCT VARIANTS");
+            System.out.println("  1. View Active Variants");
+            System.out.println("  2. View Archived Variants");
+            System.out.println("  3. Create Variant");
+            System.out.println("  4. Update Variant");
+            System.out.println("  5. Search Variants by SKU");
+            System.out.println("  6. Archive Variant");
+            System.out.println("  7. Restore Variant");
+            System.out.println("\n  0. Back");
             try {
-                int choice = input.integer("Choose an option: ");
+                int choice = input.menuChoice("Choose an option: ");
                 if (choice == 0) return;
                 switch (choice) {
                     case 1 -> {
@@ -63,9 +62,6 @@ public class ProductVariantAdminView {
                 if (!ConsoleOutput.pause(scanner)) return;
             } catch (NoSuchElementException | IllegalStateException e) {
                 return;
-            } catch (NumberFormatException e) {
-                System.out.println("Validation Error: Please enter a valid number.");
-                if (!ConsoleOutput.pause(scanner)) return;
             } catch (IllegalArgumentException e) {
                 System.out.println("Validation Error: " + e.getMessage());
                 if (!ConsoleOutput.pause(scanner)) return;
@@ -76,12 +72,13 @@ public class ProductVariantAdminView {
     // Creates a variant with zero starting stock for movement tracking.
     private void createVariant() {
         ConsoleOutput.operationHeader("CREATE PRODUCT VARIANT");
+        ConsoleOutput.inputDivider();
         int productId = input.positive("Product ID: ");
-        String sku = input.text("SKU: ");
-        String size = input.text("Size: ");
-        String color = input.text("Color: ");
-        double price = Double.parseDouble(input.text("Unit price: "));
-        int reorderLevel = input.integer("Reorder level: ");
+        String sku = input.required("SKU: ");
+        String size = input.required("Size: ");
+        String color = input.required("Color: ");
+        double price = input.nonNegativeDouble("Unit price: ");
+        int reorderLevel = input.nonNegative("Reorder level: ");
         boolean created = service.createVariant(productId, sku, size, color, price, 0, reorderLevel);
         System.out.println(created ? "Variant created successfully. Use Restock to add stock." : "Failed to create variant.");
     }
@@ -90,6 +87,7 @@ public class ProductVariantAdminView {
     private void updateVariant() {
         ConsoleOutput.operationHeader("UPDATE PRODUCT VARIANT");
         displayTable(service.getAllActiveVariants(), "Active Variants");
+        ConsoleOutput.inputDivider();
         int id = input.positive("Variant ID to update: ");
         Product_Variant current = service.findById(id);
         if (current == null) {
@@ -100,27 +98,28 @@ public class ProductVariantAdminView {
             System.out.println("Restore the variant before editing it.");
             return;
         }
-        String product = input.text("Product ID (Enter to keep " + current.getProduct_id() + "): ");
+        int product = input.optionalPositive("Product ID (Enter to keep " + current.getProduct_id() + "): ", current.getProduct_id());
         String sku = input.text("SKU (Enter to keep " + current.getSku() + "): ");
         String size = input.text("Size (Enter to keep " + current.getSize() + "): ");
         String color = input.text("Color (Enter to keep " + current.getColor() + "): ");
-        String price = input.text("Unit price (Enter to keep " + current.getUnit_price() + "): ");
-        String reorder = input.text("Reorder level (Enter to keep " + current.getReorder_level() + "): ");
+        double price = input.optionalNonNegativeDouble("Unit price (Enter to keep " + current.getUnit_price() + "): ", current.getUnit_price());
+        int reorder = input.optionalNonNegative("Reorder level (Enter to keep " + current.getReorder_level() + "): ", current.getReorder_level());
         boolean updated = service.updateVariant(id,
-                product.isBlank() ? current.getProduct_id() : Integer.parseInt(product),
+                product,
                 sku.isBlank() ? current.getSku() : sku,
                 size.isBlank() ? current.getSize() : size,
                 color.isBlank() ? current.getColor() : color,
-                price.isBlank() ? current.getUnit_price() : Double.parseDouble(price),
+                price,
                 current.getStock_quantity(),
-                reorder.isBlank() ? current.getReorder_level() : Integer.parseInt(reorder));
+                reorder);
         System.out.println(updated ? "Variant updated successfully." : "Failed to update variant.");
     }
 
     // Searches variants by their unique SKU.
     private void searchVariants() {
         ConsoleOutput.operationHeader("SEARCH PRODUCT VARIANTS");
-        String keyword = input.text("SKU keyword: ");
+        ConsoleOutput.inputDivider();
+        String keyword = input.required("SKU keyword: ");
         displayTable(service.searchVariants(keyword), "Search Results");
     }
 
@@ -128,6 +127,7 @@ public class ProductVariantAdminView {
     private void archiveVariant() {
         ConsoleOutput.operationHeader("ARCHIVE PRODUCT VARIANT");
         displayTable(service.getAllActiveVariants(), "Active Variants");
+        ConsoleOutput.inputDivider();
         int id = input.positive("Variant ID to archive: ");
         Product_Variant current = service.findById(id);
         if (current == null || current.isIs_archived()) {
@@ -142,6 +142,7 @@ public class ProductVariantAdminView {
     private void restoreVariant() {
         ConsoleOutput.operationHeader("RESTORE PRODUCT VARIANT");
         displayTable(service.getAllArchivedVariants(), "Archived Variants");
+        ConsoleOutput.inputDivider();
         int id = input.positive("Variant ID to restore: ");
         boolean restored = service.restoreVariant(id);
         System.out.println(restored ? "Variant restored successfully." : "Failed to restore variant.");

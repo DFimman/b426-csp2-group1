@@ -4,37 +4,37 @@ import com.joysistvi.clothingretailapp.model.User;
 import com.joysistvi.clothingretailapp.service.UserService;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Scanner;
-import static com.joysistvi.clothingretailapp.view.ConsoleOutput.clearScreen;
 import static com.joysistvi.clothingretailapp.view.ConsoleOutput.truncate;
 
 public class UserView {
 
     private final UserService userService;
     private final Scanner scanner;
+    private final ConsoleInput input;
 
     // Initializes UserView with its required dependencies.
     public UserView(UserService userService, Scanner scanner) {
         this.userService = userService;
         this.scanner = scanner;
+        this.input = new ConsoleInput(scanner);
     }
 
     // Displays and handles the user menu.
     public void handleMenu() {
         while (true) {
-            clearScreen();
-            System.out.println("\n=== MANAGE CASHIER ACCOUNTS ===");
-            System.out.println("1. View Active Cashiers");
-            System.out.println("2. Register Cashier Account");
-            System.out.println("3. Update Cashier Account");
-            System.out.println("4. Search Cashier Account");
-            System.out.println("5. Archive Cashier Account");
-            System.out.println("6. Restore Cashier Account");
-            System.out.println("7. View Archived Cashiers");
-            System.out.println("0. Back");
+            ConsoleOutput.menuHeader("MANAGE CASHIER ACCOUNTS");
+            System.out.println("  1. View Active Cashiers");
+            System.out.println("  2. Register Cashier Account");
+            System.out.println("  3. Update Cashier Account");
+            System.out.println("  4. Search Cashier Account");
+            System.out.println("  5. Archive Cashier Account");
+            System.out.println("  6. Restore Cashier Account");
+            System.out.println("  7. View Archived Cashiers");
+            System.out.println("\n  0. Back");
 
-            Integer choice = promptForInt("Choose an option: ");
+            ConsoleOutput.inputDivider();
+            Integer choice = input.integerOrNull("Choose an option: ");
             if (choice == null) {
                 return;
             }
@@ -75,17 +75,18 @@ public class UserView {
     public void promptCreateUser() {
         ConsoleOutput.operationHeader("REGISTER CASHIER ACCOUNT");
 
-        String username = getStringInput("Enter username: ");
+        ConsoleOutput.inputDivider();
+        String username = input.requiredOrNull("Enter username: ");
         if (username == null) {
             return;
         }
 
-        String password = getStringInput("Enter password: ");
+        String password = input.requiredOrNull("Enter password: ");
         if (password == null) {
             return;
         }
 
-        String fullName = getStringInput("Enter full name: ");
+        String fullName = input.requiredOrNull("Enter full name: ");
         if (fullName == null) {
             return;
         }
@@ -110,7 +111,8 @@ public class UserView {
     // Prompts the user to update user.
     public void promptUpdateUser() {
         ConsoleOutput.operationHeader("UPDATE CASHIER ACCOUNT");
-        Integer id = getIntInput("Enter user id: ");
+        ConsoleOutput.inputDivider();
+        Integer id = input.positiveOrNull("Enter user id: ");
         if (id == null) return;
 
         User existing = userService.findById(id);
@@ -123,44 +125,29 @@ public class UserView {
             return;
         }
         System.out.println("Current: " + existing.getUsername() + " | " + existing.getFull_name());
-        System.out.println("1. Username");
-        System.out.println("2. Full Name");
-        System.out.println("0. Cancel");
-        Integer choice = promptForInt("Which detail to change? ");
+        System.out.println("  1. Username");
+        System.out.println("  2. Full Name");
+        System.out.println("  0. Cancel");
+        ConsoleOutput.inputDivider();
+        Integer choice = input.integerOrNull("Which detail to change? ");
         if (choice == null || choice == 0) return;
         String username = existing.getUsername();
         String fullName = existing.getFull_name();
         switch (choice) {
-            case 1 -> { username = getStringInput("Enter new username: "); if (username == null) return; }
-            case 2 -> { fullName = getStringInput("Enter new full name: "); if (fullName == null) return; }
+            case 1 -> { username = input.requiredOrNull("Enter new username: "); if (username == null) return; }
+            case 2 -> { fullName = input.requiredOrNull("Enter new full name: "); if (fullName == null) return; }
             default -> { System.out.println("Invalid option."); return; }
         }
         boolean updated = userService.updateUser(id, username, fullName);
         System.out.println(updated ? "\nUser updated successfully!" : "\nFailed to update user.");
     }
 
-    // Prompts the user to delete user.
-    public void promptDeleteUser() {
-        ConsoleOutput.operationHeader("DELETE CASHIER ACCOUNT (MAINTENANCE)");
-        Integer id = getIntInput("Enter user id: ");
-        if (id == null) {
-            return;
-        }
-
-        if (!isCashierAccount(id)) return;
-        boolean deleted = userService.deleteUser(id);
-
-        if (deleted) {
-            System.out.println("\nUser ID " + id + " deleted successfully!");
-        } else {
-            System.out.println("\nNo user found with ID " + id + ".");
-        }
-    }
 
     // Prompts the user to archive user.
     public void promptArchiveUser() {
         ConsoleOutput.operationHeader("ARCHIVE CASHIER ACCOUNT");
-        Integer id = getIntInput("Enter user id: ");
+        ConsoleOutput.inputDivider();
+        Integer id = input.positiveOrNull("Enter user id: ");
         if (id == null) {
             return;
         }
@@ -185,7 +172,8 @@ public class UserView {
             return;
         }
 
-        Integer id = getIntInput("Enter user id: ");
+        ConsoleOutput.inputDivider();
+        Integer id = input.positiveOrNull("Enter user id: ");
         if (id == null) {
             return;
         }
@@ -203,7 +191,8 @@ public class UserView {
     // Prompts the user to search users.
     public void promptSearchUsers() {
         ConsoleOutput.operationHeader("SEARCH CASHIER ACCOUNTS");
-        String keyword = getStringInput("Enter keyword (search): ");
+        ConsoleOutput.inputDivider();
+        String keyword = input.requiredOrNull("Enter keyword (search): ");
         if (keyword == null) {
             return;
         }
@@ -212,86 +201,6 @@ public class UserView {
         printUsers(users, "Search Users");
     }
 
-    // Prompts the user to login user.
-    public void promptLoginUser() {
-        ConsoleOutput.operationHeader("CASHIER LOGIN TEST");
-        String username = getStringInput("Enter username: ");
-        if (username == null) {
-            return;
-        }
-        String password = getStringInput("Enter password: ");
-        if (password == null) {
-            return;
-        }
-
-        boolean loggedIn = userService.loginUser(username, password);
-
-        if (loggedIn) {
-            System.out.println("\nLogin successful! Welcome, " + username.trim() + "!");
-        } else {
-            System.out.println("\nLogin failed: Invalid username or password.");
-        }
-    }
-
-
-    // Repeatedly requests a valid whole number.
-    private Integer promptForInt(String prompt) {
-        while (true) {
-            String input = getStringInput(prompt);
-            if (input == null) {
-                return null;
-            }
-
-            try {
-                return Integer.parseInt(input.trim());
-            } catch (NumberFormatException e) {
-                System.out.println("\nValidation Error: Please enter a valid whole number.");
-            }
-        }
-    }
-
-    // Requests nonblank console text.
-    private String getStringInput(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-
-            try {
-                String input = scanner.nextLine();
-
-                if (input.trim().isEmpty()) {
-                    System.out.println("\nValidation Error: Input cannot be blank.");
-                    continue;
-                }
-
-                return input;
-            } catch (NoSuchElementException | IllegalStateException e) {
-                System.out.println("\nInput Error: Unable to read input. Operation cancelled.");
-                return null;
-            }
-        }
-    }
-
-    // Requests a positive whole number.
-    private Integer getIntInput(String prompt) {
-        while (true) {
-            String input = getStringInput(prompt);
-            if (input == null) {
-                return null;
-            }
-
-            try {
-                int number = Integer.parseInt(input.trim());
-                if (number <= 0) {
-                    System.out.println("\nValidation Error: Please enter a positive number.");
-                    continue;
-                }
-
-                return number;
-            } catch (NumberFormatException e) {
-                System.out.println("\nValidation Error: Please enter a valid whole number.");
-            }
-        }
-    }
 
     // Prevents account management operations from affecting an Admin account.
     private boolean isCashierAccount(int id) {

@@ -20,17 +20,16 @@ public class CategoriesView {
     // Displays and handles the category menu.
     public void handleMenu() {
         while (true) {
-            ConsoleOutput.clearScreen();
-            System.out.println("\n=== CATEGORIES MANAGEMENT ===");
-            System.out.println("1. View All Active Categories");
-            System.out.println("2. Create Category");
-            System.out.println("3. Update Category");
-            System.out.println("4. Search Categories");
-            System.out.println("5. Archive Category");
-            System.out.println("6. Restore Category");
-            System.out.println("0. Back");
+            ConsoleOutput.menuHeader("CATEGORIES MANAGEMENT");
+            System.out.println("  1. View All Active Categories");
+            System.out.println("  2. Create Category");
+            System.out.println("  3. Update Category");
+            System.out.println("  4. Search Categories");
+            System.out.println("  5. Archive Category");
+            System.out.println("  6. Restore Category");
+            System.out.println("\n  0. Back");
             try {
-                int choice = input.integer("Choose an option: ");
+                int choice = input.menuChoice("Choose an option: ");
                 switch (choice) {
                     case 1 -> displayAllCategories();
                     case 2 -> promptCreateCategory();
@@ -44,9 +43,6 @@ public class CategoriesView {
                 if (!ConsoleOutput.pause(scanner)) return;
             } catch (NoSuchElementException | IllegalStateException e) {
                 return;
-            } catch (NumberFormatException e) {
-                System.out.println("Validation Error: Enter a valid whole number.");
-                if (!ConsoleOutput.pause(scanner)) return;
             } catch (RuntimeException e) {
                 System.out.println("Operation failed: " + e.getMessage());
                 if (!ConsoleOutput.pause(scanner)) return;
@@ -61,7 +57,8 @@ public class CategoriesView {
 
     public void promptCreateCategory() {
         ConsoleOutput.operationHeader("CREATE CATEGORY");
-        String name = input.text("Enter category name: ");
+        ConsoleOutput.inputDivider();
+        String name = input.required("Enter category name: ");
         String description = input.text("Enter description (optional): ");
         boolean created = categoriesService.save(new Categories(0, name, description, false));
         System.out.println(created ? "Category created successfully!" : "Failed to create category.");
@@ -70,6 +67,7 @@ public class CategoriesView {
     public void promptUpdateCategory() {
         ConsoleOutput.operationHeader("UPDATE CATEGORY");
         printCategoryTable("\n----- Active Categories -----", categoriesService.findAllActive());
+        ConsoleOutput.inputDivider();
         int id = input.positive("Enter category ID to update: ");
         Categories current = categoriesService.findById(id);
         if (current == null) {
@@ -86,13 +84,15 @@ public class CategoriesView {
 
     public void promptSearchCategories() {
         ConsoleOutput.operationHeader("SEARCH CATEGORIES");
-        String keyword = input.text("Enter category name keyword: ");
+        ConsoleOutput.inputDivider();
+        String keyword = input.required("Enter category name keyword: ");
         printCategoryTable("\n----- Search Results -----", categoriesService.searchByName(keyword));
     }
 
     public void promptArchiveCategory() {
         ConsoleOutput.operationHeader("ARCHIVE CATEGORY");
         printCategoryTable("\n----- Active Categories -----", categoriesService.findAllActive());
+        ConsoleOutput.inputDivider();
         int id = input.positive("Enter category ID to archive: ");
         boolean archived = categoriesService.archiveById(id);
         System.out.println(archived ? "Category archived successfully!" : "No category archived.");
@@ -101,22 +101,12 @@ public class CategoriesView {
     public void promptRestoreCategory() {
         ConsoleOutput.operationHeader("RESTORE CATEGORY");
         printCategoryTable("\n----- Archived Categories -----", categoriesService.findAllArchived());
+        ConsoleOutput.inputDivider();
         int id = input.positive("Enter category ID to restore: ");
         boolean restored = categoriesService.restoreById(id);
         System.out.println(restored ? "Category restored successfully!" : "No category restored.");
     }
 
-    public void promptDeleteCategory() {
-        ConsoleOutput.operationHeader("DELETE CATEGORY (MAINTENANCE)");
-        int id = input.positive("Enter category ID to permanently delete: ");
-        String confirm = input.text("Type YES to confirm permanent deletion: ");
-        if (!"YES".equals(confirm)) {
-            System.out.println("Delete cancelled.");
-            return;
-        }
-        boolean deleted = categoriesService.deleteById(id);
-        System.out.println(deleted ? "Category deleted." : "Category could not be deleted.");
-    }
 
     // Prints categories in a formatted table.
     private void printCategoryTable(String title, List<Categories> categories) {

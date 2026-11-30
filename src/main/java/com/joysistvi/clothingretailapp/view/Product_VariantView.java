@@ -7,9 +7,7 @@ import com.joysistvi.clothingretailapp.service.ProductsService;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Scanner;
-import static com.joysistvi.clothingretailapp.view.ConsoleOutput.clearScreen;
 import static com.joysistvi.clothingretailapp.view.ConsoleOutput.truncate;
 
 public class Product_VariantView {
@@ -17,6 +15,7 @@ public class Product_VariantView {
     private final Product_VariantService variantService;
     private final ProductsService productsService;
     private final Scanner scanner;
+    private final ConsoleInput input;
 
     // Keeps the original constructor available for manual tests.
     public Product_VariantView(Product_VariantService variantService, Scanner scanner) {
@@ -29,18 +28,19 @@ public class Product_VariantView {
         this.variantService = variantService;
         this.productsService = productsService;
         this.scanner = scanner;
+        this.input = new ConsoleInput(scanner);
     }
 
     // Displays and handles the product variant menu.
     public void handleMenu() {
         while (true) {
-            clearScreen();
-            System.out.println("\n=== PRODUCT CATALOG ===");
-            System.out.println("1. Browse All Items");
-            System.out.println("2. Search by Product, SKU, Size or Color");
-            System.out.println("0. Back");
+            ConsoleOutput.menuHeader("PRODUCT CATALOG");
+            System.out.println("  1. Browse All Items");
+            System.out.println("  2. Search by Product, SKU, Size or Color");
+            System.out.println("\n  0. Back");
 
-            Integer choice = promptForInt("Choose an option: ");
+            ConsoleOutput.inputDivider();
+            Integer choice = input.integerOrNull("Choose an option: ");
             if (choice == null) {
                 return;
             }
@@ -67,7 +67,8 @@ public class Product_VariantView {
     // Prompts the user to search.
     private void promptSearch() {
         ConsoleOutput.operationHeader("SEARCH PRODUCT CATALOG");
-        String keyword = getStringInput("Enter product name, SKU, size or color: ");
+        ConsoleOutput.inputDivider();
+        String keyword = input.requiredOrNull("Enter product name, SKU, size or color: ");
         if (keyword == null) {
             return;
         }
@@ -114,40 +115,4 @@ public class Product_VariantView {
         return product == null ? "Product #" + productId : product.getName();
     }
 
-    // Repeatedly requests a valid whole number.
-    private Integer promptForInt(String prompt) {
-        while (true) {
-            String input = getStringInput(prompt);
-            if (input == null) {
-                return null;
-            }
-
-            try {
-                return Integer.parseInt(input.trim());
-            } catch (NumberFormatException e) {
-                System.out.println("\nValidation Error: Please enter a valid whole number.");
-            }
-        }
-    }
-
-    // Requests nonblank console text.
-    private String getStringInput(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-
-            try {
-                String input = scanner.nextLine();
-
-                if (input.trim().isEmpty()) {
-                    System.out.println("\nValidation Error: Input cannot be blank.");
-                    continue;
-                }
-
-                return input;
-            } catch (NoSuchElementException | IllegalStateException e) {
-                System.out.println("\nInput Error: Unable to read input. Operation cancelled.");
-                return null;
-            }
-        }
-    }
 }

@@ -30,14 +30,13 @@ public class StockMovementView {
     // Displays and handles the stock movement menu.
     public void handleMenu(int authenticatedAdminId) {
         while (true) {
-            ConsoleOutput.clearScreen();
-            System.out.println("\n=== STOCK MOVEMENTS (ADMIN) ===");
-            System.out.println("1. Restock variant");
-            System.out.println("2. Adjust variant stock (+/-)");
-            System.out.println("3. View movement history");
-            System.out.println("0. Back");
+            ConsoleOutput.menuHeader("STOCK MOVEMENTS");
+            System.out.println("  1. Restock variant");
+            System.out.println("  2. Adjust variant stock (+/-)");
+            System.out.println("  3. View movement history");
+            System.out.println("\n  0. Back");
             try {
-                int choice = input.integer("Select: ");
+                int choice = input.menuChoice("Select: ");
                 switch (choice) {
                     case 1 -> change(authenticatedAdminId, "RESTOCK");
                     case 2 -> change(authenticatedAdminId, "ADJUSTMENT");
@@ -63,9 +62,10 @@ public class StockMovementView {
         ConsoleOutput.operationHeader("RESTOCK".equals(type) ? "RESTOCK VARIANT" : "ADJUST VARIANT STOCK");
         // Let the Admin see variant IDs and stock levels before choosing one.
         if (!printActiveStocks()) return;
+        ConsoleOutput.inputDivider();
         int variantId = input.positive("Variant ID: ");
         int delta = "RESTOCK".equals(type) ? input.positive("Units to add: ") : input.integer("Signed change (+/-): ");
-        String reason = input.text("Reason: ");
+        String reason = input.required("Reason: ");
         var movement = service.recordManualChange(adminId, variantId, type, delta, reason);
         System.out.println(type + " saved. Movement #" + movement.getMovementId());
     }
@@ -73,6 +73,7 @@ public class StockMovementView {
     // Lists the relevant transaction or movement history.
     private void history(int adminId) throws SQLException {
         ConsoleOutput.operationHeader("STOCK MOVEMENT HISTORY");
+        ConsoleOutput.inputDivider();
         int variantId = input.positive("Variant ID: ");
         var records = service.history(adminId, variantId);
         if (records.isEmpty()) { System.out.println("No movements found."); return; }

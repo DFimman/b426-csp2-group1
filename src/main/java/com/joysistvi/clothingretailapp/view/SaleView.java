@@ -49,14 +49,13 @@ public class SaleView {
     // The authenticated user ID must come from the login session, never from this menu.
     public void handleMenu(int authenticatedUserId) {
         while (true) {
-            ConsoleOutput.clearScreen();
-            System.out.println("\n=== SALES / CHECKOUT ===");
-            System.out.println("1. New cash sale");
-            System.out.println("2. Sales history");
-            System.out.println("3. Reprint receipt");
-            System.out.println("0. Back");
+            ConsoleOutput.menuHeader("SALES / CHECKOUT");
+            System.out.println("  1. New cash sale");
+            System.out.println("  2. Sales history");
+            System.out.println("  3. Reprint receipt");
+            System.out.println("\n  0. Back");
             try {
-                int choice = input.integer("Select: ");
+                int choice = input.menuChoice("Select: ");
                 switch (choice) {
                     case 1 -> checkout(authenticatedUserId);
                     case 2 -> history(authenticatedUserId, false);
@@ -82,11 +81,12 @@ public class SaleView {
     private void checkout(int userId) throws SQLException {
         ConsoleOutput.operationHeader("NEW CASH SALE");
         System.out.println("Enter \"0\" to continue to cash payment, or to exit with an empty cart.");
+        ConsoleOutput.inputDivider();
         Map<Integer, Integer> cart = new LinkedHashMap<>();
         while (true) {
-            int variant = promptVariantId();
+            int variant = input.nonNegative("Variant ID (enter 0 to continue/exit): ");
             if (variant == 0) break;
-            int quantity = promptQuantity();
+            int quantity = input.positive("Quantity: ");
             // Keep one sale line per variant and prevent integer overflow.
             try {
                 cart.merge(variant, quantity, Math::addExact);
@@ -98,8 +98,9 @@ public class SaleView {
             System.out.println("Checkout cancelled: empty cart.");
             return;
         }
+        ConsoleOutput.inputDivider();
         while (true) {
-            BigDecimal cash = promptCashReceived();
+            BigDecimal cash = input.money("Cash received (0 to cancel): ");
             if (cash.signum() == 0) {
                 System.out.println("Checkout cancelled.");
                 return;
@@ -119,45 +120,6 @@ public class SaleView {
                 // Insufficient cash is the common recoverable validation error.
             }
             if (cart.isEmpty()) return;
-        }
-    }
-
-    // Keeps requesting a valid variant ID instead of leaving the sale operation.
-    private int promptVariantId() {
-        while (true) {
-            try {
-                int id = Integer.parseInt(input.text("Variant ID (enter 0 to continue/exit): "));
-                if (id >= 0) return id;
-            } catch (NumberFormatException ignored) {
-                // Show the same input message for letters and negative numbers.
-            }
-            System.out.println("Invalid input. Please try again. Enter a valid variant ID.");
-        }
-    }
-
-    // Repeats the quantity prompt until a positive whole number is entered.
-    private int promptQuantity() {
-        while (true) {
-            try {
-                int quantity = Integer.parseInt(input.text("Quantity: "));
-                if (quantity > 0) return quantity;
-            } catch (NumberFormatException ignored) {
-                // Keep the customer on the same item line.
-            }
-            System.out.println("Invalid input. Please try again. Enter a positive quantity.");
-        }
-    }
-
-    // Rejects invalid cash input without leaving the sale operation.
-    private BigDecimal promptCashReceived() {
-        while (true) {
-            try {
-                BigDecimal cash = new BigDecimal(input.text("Cash received (0 to cancel): "));
-                if (cash.signum() >= 0) return cash;
-            } catch (NumberFormatException ignored) {
-                // Keep requesting a valid monetary value.
-            }
-            System.out.println("Invalid input. Please try again. Enter a nonnegative cash amount.");
         }
     }
 
@@ -193,6 +155,7 @@ public class SaleView {
     // Reprints a previously saved sale receipt.
     private void reprint(int userId) throws SQLException {
         ConsoleOutput.operationHeader("REPRINT RECEIPT");
+        ConsoleOutput.inputDivider();
         int saleId = input.positive("Sale ID: ");
         displayReceipt(sales.receipt(userId, saleId));
     }
@@ -200,20 +163,20 @@ public class SaleView {
     // Lets the Cashier prepare, review, remove or clear items before checkout.
     public void manageCart() {
         while (true) {
-            ConsoleOutput.clearScreen();
-            System.out.println("\n=== MANAGE CART ===");
+            ConsoleOutput.menuHeader("MANAGE CART");
             printCart();
-            System.out.println("1. Add Item");
-            System.out.println("2. Remove Item");
-            System.out.println("3. Clear Cart");
-            System.out.println("0. Back");
+            System.out.println("  1. Add Item");
+            System.out.println("  2. Remove Item");
+            System.out.println("  3. Clear Cart");
+            System.out.println("\n  0. Back");
             try {
-                int choice = input.integer("Select: ");
+                int choice = input.menuChoice("Select: ");
                 switch (choice) {
                     case 1 -> {
                         ConsoleOutput.operationHeader("ADD CART ITEM");
                         // List available variants so the Cashier can choose a valid ID.
                         if (!displayAvailableItems()) break;
+                        ConsoleOutput.inputDivider();
                         int variantId = input.positive("Variant ID: ");
                         int quantity = input.positive("Quantity: ");
                         pendingCart.merge(variantId, quantity, Math::addExact);
@@ -222,7 +185,8 @@ public class SaleView {
                     case 2 -> {
                         ConsoleOutput.operationHeader("REMOVE CART ITEM");
                         printCart();
-                        String sku = input.text("SKU (or variant ID) to remove: ");
+                        ConsoleOutput.inputDivider();
+                        String sku = input.required("SKU (or variant ID) to remove: ");
                         int variantId = findCartVariant(sku);
                         System.out.println(variantId <= 0 || pendingCart.remove(variantId) == null
                                 ? "Item was not in the cart." : "Item removed from cart.");
@@ -251,10 +215,9 @@ public class SaleView {
             System.out.println("Your cart is empty.");
             return;
         }
-        System.out.printf("%-18s %-10s%n", "SKU", "Quantity");
+        System.out.printf("%-50s %s%n", "SKU", "Quantity");
         for (var item : pendingCart.entrySet()) {
-            System.out.printf("%-18s %-10d%n",
-                    ConsoleOutput.truncate(skuForVariant(item.getKey()), 18), item.getValue());
+            System.out.printf("%-50s %d%n", skuForVariant(item.getKey()), item.getValue());
         }
     }
 
@@ -263,17 +226,14 @@ public class SaleView {
         if (variants == null) return true; // Compatibility with existing manual tests.
         List<Product_Variant> items = variants.getAllActiveVariants();
         System.out.println("\n----- Available Items -----");
-        System.out.printf("%-7s %-16s %-8s %-12s %-10s %-8s%n",
-                "ID", "SKU", "Size", "Color", "Price", "Stock");
+        System.out.printf("%-10s %s%n", "Variant ID", "SKU");
         if (items == null || items.isEmpty()) {
             System.out.println("No active items available.");
             return false;
         }
         for (Product_Variant variant : items) {
-            System.out.printf("%-7d %-16s %-8s %-12s %-10.2f %-8d%n",
-                    variant.getVariant_id(), ConsoleOutput.truncate(variant.getSku(), 16),
-                    ConsoleOutput.truncate(variant.getSize(), 8), ConsoleOutput.truncate(variant.getColor(), 12),
-                    variant.getUnit_price(), variant.getStock_quantity());
+            // Full SKU text is needed for barcode-style selection.
+            System.out.printf("%-10d %s%n", variant.getVariant_id(), variant.getSku());
         }
         return true;
     }
@@ -307,6 +267,7 @@ public class SaleView {
         }
         try {
             if (!displayCheckoutCart()) return;
+            ConsoleOutput.inputDivider();
             var cash = input.money("Cash received: ");
             SaleReceipt receipt = sales.checkout(userId, new LinkedHashMap<>(pendingCart), cash);
             // A successful checkout is committed, so clear the cart even if receipt printing fails.
