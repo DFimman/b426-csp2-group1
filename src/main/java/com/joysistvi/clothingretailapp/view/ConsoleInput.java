@@ -12,6 +12,10 @@ public class ConsoleInput {
         this.scanner = scanner;
     }
 
+    public ConsoleInput() {
+        scanner = new Scanner(System.in);
+    }
+
     // Optional fields may be blank. EOF is handled by the calling menu.
     public String text(String prompt) {
         System.out.print(prompt);
