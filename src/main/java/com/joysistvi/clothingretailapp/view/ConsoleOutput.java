@@ -1,7 +1,7 @@
 package com.joysistvi.clothingretailapp.view;
 
 public final class ConsoleOutput {
-    private static final String INPUT_BORDER = "------------------------------------------------------------";
+    private static final String INPUT_BORDER = "--------------------------";
 
     private ConsoleOutput() {}
 
