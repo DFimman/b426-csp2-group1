@@ -2,7 +2,9 @@ package com.joysistvi.clothingretailapp.view;
 import com.joysistvi.clothingretailapp.service.SaleService;
 import com.joysistvi.clothingretailapp.service.UserService;
 import com.joysistvi.clothingretailapp.service.Product_VariantService;
+import com.joysistvi.clothingretailapp.service.SaleTotals;
 import com.joysistvi.clothingretailapp.model.Product_Variant;
+import java.util.ArrayList;
 import java.util.List;
 import com.joysistvi.clothingretailapp.model.User;
 import java.math.BigDecimal;
@@ -249,9 +251,10 @@ public class SaleView {
             System.out.println("Your cart is empty.");
             return;
         }
-        System.out.printf("%-50s %s%n", "SKU", "Quantity");
+        System.out.printf("%-18s %-10s%n", "SKU", "Quantity");
         for (var item : pendingCart.entrySet()) {
-            System.out.printf("%-50s %d%n", skuForVariant(item.getKey()), item.getValue());
+            System.out.printf("%-18s %-10d%n",
+                    ConsoleOutput.truncate(skuForVariant(item.getKey()), 18), item.getValue());
         }
     }
 
@@ -260,14 +263,17 @@ public class SaleView {
         if (variants == null) return true; // Compatibility with existing manual tests.
         List<Product_Variant> items = variants.getAllActiveVariants();
         System.out.println("\n----- Available Items -----");
-        System.out.printf("%-10s %s%n", "Variant ID", "SKU");
+        System.out.printf("%-7s %-16s %-8s %-12s %-10s %-8s%n",
+                "ID", "SKU", "Size", "Color", "Price", "Stock");
         if (items == null || items.isEmpty()) {
             System.out.println("No active items available.");
             return false;
         }
         for (Product_Variant variant : items) {
-            // Print the complete SKU so it can be matched against a barcode label.
-            System.out.printf("%-10d %s%n", variant.getVariant_id(), variant.getSku());
+            System.out.printf("%-7d %-16s %-8s %-12s %-10.2f %-8d%n",
+                    variant.getVariant_id(), ConsoleOutput.truncate(variant.getSku(), 16),
+                    ConsoleOutput.truncate(variant.getSize(), 8), ConsoleOutput.truncate(variant.getColor(), 12),
+                    variant.getUnit_price(), variant.getStock_quantity());
         }
         return true;
     }
@@ -300,6 +306,7 @@ public class SaleView {
             return;
         }
         try {
+            if (!displayCheckoutCart()) return;
             var cash = input.money("Cash received: ");
             SaleReceipt receipt = sales.checkout(userId, new LinkedHashMap<>(pendingCart), cash);
             // A successful checkout is committed, so clear the cart even if receipt printing fails.
@@ -314,6 +321,48 @@ public class SaleView {
             System.out.println("Operation failed: " + e.getMessage());
         }
     }
+
+    // Shows the current cart total before requesting payment, using checkout's money rules.
+    private boolean displayCheckoutCart() {
+        if (variants == null) {
+            System.out.println("Cart prices are unavailable. Return to Manage Cart and try again.");
+            return false;
+        }
+
+        List<CheckoutLine> lines = new ArrayList<>();
+        BigDecimal total = new BigDecimal("0.00");
+        int skuWidth = 3;
+
+        for (var item : pendingCart.entrySet()) {
+            Product_Variant variant = variants.findById(item.getKey());
+            if (variant == null || variant.isIs_archived()) {
+                System.out.println("Variant " + item.getKey()
+                        + " is unavailable. Update the cart before checkout.");
+                return false;
+            }
+
+            String sku = variant.getSku() == null ? "Variant #" + item.getKey() : variant.getSku();
+            BigDecimal price = SaleTotals.money(BigDecimal.valueOf(variant.getUnit_price()));
+            BigDecimal subtotal = SaleTotals.subtotal(item.getValue(), price);
+            total = SaleTotals.money(total.add(subtotal));
+            skuWidth = Math.max(skuWidth, sku.length());
+            lines.add(new CheckoutLine(sku, item.getValue(), price, subtotal));
+        }
+
+        System.out.println("\n----- CURRENT CART -----");
+        System.out.printf("%-" + skuWidth + "s %5s %15s %15s%n",
+                "SKU", "Qty", "Unit Price", "Subtotal");
+        for (CheckoutLine line : lines) {
+            System.out.printf("%-" + skuWidth + "s %5d %15s %15s%n",
+                    line.sku(), line.quantity(), "PHP " + line.price(), "PHP " + line.subtotal());
+        }
+        System.out.println("-".repeat(skuWidth + 38));
+        System.out.println("TOTAL AMOUNT: PHP " + total);
+        System.out.println("Final prices and stock are validated at checkout.\n");
+        return true;
+    }
+
+    private record CheckoutLine(String sku, int quantity, BigDecimal price, BigDecimal subtotal) {}
 
     // Shows the signed-in Cashier's sales without opening the Sales submenu.
     public void showSalesHistory(int userId) {
