@@ -350,12 +350,14 @@ public class SaleView {
     private void displayReceipt(SaleReceipt receipt) {
         Sale sale = receipt.getSale();
         System.out.println("\n----- CIMS-POS RECEIPT -----");
-        System.out.println("Sale: #" + sale.getSaleId() + " | Cashier ID: " + sale.getUserId());
-        System.out.println("Date: " + sale.getSaleDatetime());
+        System.out.println("Sale #" + sale.getSaleId() + " | Cashier ID: " + sale.getUserId());
+        System.out.println("Date: " + sale.getSaleDatetime().format(
+                java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        System.out.println();
         itemView.display(receipt.getItems());
-        System.out.println("Total: " + sale.getTotalAmount());
-        System.out.println("Cash: " + sale.getCashReceived());
-        System.out.println("Change: " + sale.getChangeAmount());
+        System.out.printf("%-16s %s%n", "Total:", ConsoleOutput.formatCurrency(sale.getTotalAmount()));
+        System.out.printf("%-16s %s%n", "Cash Received:", ConsoleOutput.formatCurrency(sale.getCashReceived()));
+        System.out.printf("%-16s %s%n", "Change:", ConsoleOutput.formatCurrency(sale.getChangeAmount()));
         System.out.println("Status: " + sale.getStatus());
     }
 }

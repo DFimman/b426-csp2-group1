@@ -1,7 +1,7 @@
 package com.joysistvi.clothingretailapp.view;
 
 public final class ConsoleOutput {
-    private static final String INPUT_BORDER = "----------------------";
+    private static final String INPUT_BORDER = "------------------------------------------------------------";
 
     private ConsoleOutput() {}
 
@@ -31,6 +31,11 @@ public final class ConsoleOutput {
         } catch (java.util.NoSuchElementException | IllegalStateException e) {
             return false;
         }
+    }
+
+    // Formats Philippine peso amounts consistently on receipts.
+    public static String formatCurrency(java.math.BigDecimal amount) {
+        return "PHP " + String.format(java.util.Locale.US, "%,.2f", amount);
     }
 
     // Shorten long strings only for display
