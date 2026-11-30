@@ -249,10 +249,9 @@ public class SaleView {
             System.out.println("Your cart is empty.");
             return;
         }
-        System.out.printf("%-18s %-10s%n", "SKU", "Quantity");
+        System.out.printf("%-50s %s%n", "SKU", "Quantity");
         for (var item : pendingCart.entrySet()) {
-            System.out.printf("%-18s %-10d%n",
-                    ConsoleOutput.truncate(skuForVariant(item.getKey()), 18), item.getValue());
+            System.out.printf("%-50s %d%n", skuForVariant(item.getKey()), item.getValue());
         }
     }
 
@@ -261,17 +260,14 @@ public class SaleView {
         if (variants == null) return true; // Compatibility with existing manual tests.
         List<Product_Variant> items = variants.getAllActiveVariants();
         System.out.println("\n----- Available Items -----");
-        System.out.printf("%-7s %-16s %-8s %-12s %-10s %-8s%n",
-                "ID", "SKU", "Size", "Color", "Price", "Stock");
+        System.out.printf("%-10s %s%n", "Variant ID", "SKU");
         if (items == null || items.isEmpty()) {
             System.out.println("No active items available.");
             return false;
         }
         for (Product_Variant variant : items) {
-            System.out.printf("%-7d %-16s %-8s %-12s %-10.2f %-8d%n",
-                    variant.getVariant_id(), ConsoleOutput.truncate(variant.getSku(), 16),
-                    ConsoleOutput.truncate(variant.getSize(), 8), ConsoleOutput.truncate(variant.getColor(), 12),
-                    variant.getUnit_price(), variant.getStock_quantity());
+            // Print the complete SKU so it can be matched against a barcode label.
+            System.out.printf("%-10d %s%n", variant.getVariant_id(), variant.getSku());
         }
         return true;
     }
