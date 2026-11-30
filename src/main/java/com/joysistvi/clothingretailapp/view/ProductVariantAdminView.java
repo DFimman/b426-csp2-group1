@@ -31,15 +31,16 @@ public class ProductVariantAdminView {
     // Displays Admin operations while keeping permanent deletion off the menu.
     public void handleMenu() {
         while (true) {
-            ConsoleOutput.menuHeader("MANAGE PRODUCT VARIANTS");
-            System.out.println("  1. View Active Variants");
-            System.out.println("  2. View Archived Variants");
-            System.out.println("  3. Create Variant");
-            System.out.println("  4. Update Variant");
-            System.out.println("  5. Search Variants by SKU");
-            System.out.println("  6. Archive Variant");
-            System.out.println("  7. Restore Variant");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n===== MANAGE PRODUCT VARIANTS =====");
+            System.out.println("1. View Active Variants");
+            System.out.println("2. View Archived Variants");
+            System.out.println("3. Create Variant");
+            System.out.println("4. Update Variant");
+            System.out.println("5. Search Variants by SKU");
+            System.out.println("6. Archive Variant");
+            System.out.println("7. Restore Variant");
+            System.out.println("0. Back");
             try {
                 int choice = input.menuChoice("Choose an option: ");
                 if (choice == 0) return;

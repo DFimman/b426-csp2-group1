@@ -1,8 +1,7 @@
 package com.joysistvi.clothingretailapp.view;
 
 public final class ConsoleOutput {
-    private static final String MENU_BORDER = "============================================================";
-    private static final String INPUT_BORDER = "------------------------------------------------------------";
+    private static final String INPUT_BORDER = "----------------------";
 
     private ConsoleOutput() {}
 
@@ -10,14 +9,6 @@ public final class ConsoleOutput {
     public static void clearScreen() {
         System.out.print("\033[H\033[2J");
         System.out.flush();
-    }
-
-    // Displays a consistent heading for navigation menus.
-    public static void menuHeader(String title) {
-        clearScreen();
-        System.out.println("\n" + MENU_BORDER);
-        System.out.println("  CIMS-POS  |  " + title);
-        System.out.println(MENU_BORDER);
     }
 
     // Separates reference data and menu options from the next input prompt.
@@ -29,7 +20,6 @@ public final class ConsoleOutput {
     public static void operationHeader(String title) {
         clearScreen();
         System.out.println("\n===== " + title + " =====");
-        System.out.println(MENU_BORDER);
     }
 
     // Keep operation results visible before the next screen is cleared

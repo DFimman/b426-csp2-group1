@@ -24,15 +24,16 @@ public class ProductsView {
     // Displays and handles the product menu.
     public void handleMenu() {
         while (true) {
-            ConsoleOutput.menuHeader("PRODUCTS MANAGEMENT");
-            System.out.println("  1. View All Active Products");
-            System.out.println("  2. Create Product");
-            System.out.println("  3. Update Product");
-            System.out.println("  4. Search Products");
-            System.out.println("  5. View Active Products By Category");
-            System.out.println("  6. Archive Product");
-            System.out.println("  7. Restore Product");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n=== PRODUCTS MANAGEMENT ===");
+            System.out.println("1. View All Active Products");
+            System.out.println("2. Create Product");
+            System.out.println("3. Update Product");
+            System.out.println("4. Search Products");
+            System.out.println("5. View Active Products By Category");
+            System.out.println("6. Archive Product");
+            System.out.println("7. Restore Product");
+            System.out.println("0. Back");
             try {
                 int choice = input.menuChoice("Choose an option: ");
                 switch (choice) {

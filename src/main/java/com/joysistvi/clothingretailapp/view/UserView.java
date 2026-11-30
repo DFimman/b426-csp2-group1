@@ -23,15 +23,16 @@ public class UserView {
     // Displays and handles the user menu.
     public void handleMenu() {
         while (true) {
-            ConsoleOutput.menuHeader("MANAGE CASHIER ACCOUNTS");
-            System.out.println("  1. View Active Cashiers");
-            System.out.println("  2. Register Cashier Account");
-            System.out.println("  3. Update Cashier Account");
-            System.out.println("  4. Search Cashier Account");
-            System.out.println("  5. Archive Cashier Account");
-            System.out.println("  6. Restore Cashier Account");
-            System.out.println("  7. View Archived Cashiers");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n=== MANAGE CASHIER ACCOUNTS ===");
+            System.out.println("1. View Active Cashiers");
+            System.out.println("2. Register Cashier Account");
+            System.out.println("3. Update Cashier Account");
+            System.out.println("4. Search Cashier Account");
+            System.out.println("5. Archive Cashier Account");
+            System.out.println("6. Restore Cashier Account");
+            System.out.println("7. View Archived Cashiers");
+            System.out.println("0. Back");
 
             ConsoleOutput.inputDivider();
             Integer choice = input.integerOrNull("Choose an option: ");
@@ -125,9 +126,9 @@ public class UserView {
             return;
         }
         System.out.println("Current: " + existing.getUsername() + " | " + existing.getFull_name());
-        System.out.println("  1. Username");
-        System.out.println("  2. Full Name");
-        System.out.println("  0. Cancel");
+        System.out.println("1. Username");
+        System.out.println("2. Full Name");
+        System.out.println("0. Cancel");
         ConsoleOutput.inputDivider();
         Integer choice = input.integerOrNull("Which detail to change? ");
         if (choice == null || choice == 0) return;

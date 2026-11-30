@@ -20,14 +20,15 @@ public class CategoriesView {
     // Displays and handles the category menu.
     public void handleMenu() {
         while (true) {
-            ConsoleOutput.menuHeader("CATEGORIES MANAGEMENT");
-            System.out.println("  1. View All Active Categories");
-            System.out.println("  2. Create Category");
-            System.out.println("  3. Update Category");
-            System.out.println("  4. Search Categories");
-            System.out.println("  5. Archive Category");
-            System.out.println("  6. Restore Category");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n=== CATEGORIES MANAGEMENT ===");
+            System.out.println("1. View All Active Categories");
+            System.out.println("2. Create Category");
+            System.out.println("3. Update Category");
+            System.out.println("4. Search Categories");
+            System.out.println("5. Archive Category");
+            System.out.println("6. Restore Category");
+            System.out.println("0. Back");
             try {
                 int choice = input.menuChoice("Choose an option: ");
                 switch (choice) {

@@ -68,9 +68,10 @@ public class App {
         boolean running = true;
         while (running) {
             try {
-                ConsoleOutput.menuHeader("WELCOME");
-                System.out.println("  1. Login");
-                System.out.println("\n  0. Exit");
+                ConsoleOutput.clearScreen();
+            System.out.println("\n===== CIMS-POS =====");
+                System.out.println("1. Login");
+                System.out.println("0. Exit");
 
                 int choice = readChoice();
                 switch (choice) {
@@ -122,7 +123,8 @@ public class App {
                 }
                 boolean admin = "ADMIN".equals(current.getRole());
 
-                ConsoleOutput.menuHeader(admin ? "ADMIN DASHBOARD" : "CASHIER DASHBOARD");
+                ConsoleOutput.clearScreen();
+                System.out.println(admin ? "\n===== ADMIN DASHBOARD =====" : "\n===== CASHIER DASHBOARD =====");
                 System.out.println("Signed in as: " + current.getFull_name() + " (" + current.getRole() + ")");
                 if (admin) {
                     printAdminOptions();
@@ -149,23 +151,23 @@ public class App {
 
     // Prints the main Admin operations without cluttering the dashboard.
     private void printAdminOptions() {
-        System.out.println("  1. Manage Cashier Accounts");
-        System.out.println("  2. Manage Product");
-        System.out.println("  3. Browse Catalog");
-        System.out.println("  4. Process Sales");
-        System.out.println("  5. Inventory Management");
-        System.out.println("  6. Sales Reports and Stock Analytics");
-        System.out.println("\n  0. Logout");
+        System.out.println("1. Manage Cashier Accounts");
+        System.out.println("2. Manage Product");
+        System.out.println("3. Browse Catalog");
+        System.out.println("4. Process Sales");
+        System.out.println("5. Inventory Management");
+        System.out.println("6. Sales Reports and Stock Analytics");
+        System.out.println("0. Logout");
     }
 
     // Displays separate cart, checkout, history and receipt options for Cashiers.
     private void printCashierOptions() {
-        System.out.println("  1. Browse Catalog");
-        System.out.println("  2. Manage Cart");
-        System.out.println("  3. Cash Checkout");
-        System.out.println("  4. View My Sales");
-        System.out.println("  5. Reprint Receipt");
-        System.out.println("\n  0. Logout");
+        System.out.println("1. Browse Catalog");
+        System.out.println("2. Manage Cart");
+        System.out.println("3. Cash Checkout");
+        System.out.println("4. View My Sales");
+        System.out.println("5. Reprint Receipt");
+        System.out.println("0. Logout");
     }
 
     // Routes Admins to their management and sales menus.
@@ -187,11 +189,12 @@ public class App {
     // Groups Categories, Products and Product Variants into one Admin submenu.
     private void manageProductMenu() {
         while (true) {
-            ConsoleOutput.menuHeader("MANAGE PRODUCT");
-            System.out.println("  1. Manage Categories");
-            System.out.println("  2. Manage Products");
-            System.out.println("  3. Manage Product Variants");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n===== MANAGE PRODUCT =====");
+            System.out.println("1. Manage Categories");
+            System.out.println("2. Manage Products");
+            System.out.println("3. Manage Product Variants");
+            System.out.println("0. Back");
 
             int choice = readChoice();
             switch (choice) {
@@ -210,12 +213,13 @@ public class App {
     // Groups restocking, stock adjustments, history and low-stock alerts.
     private void inventoryManagementMenu(int adminId) {
         while (true) {
-            ConsoleOutput.menuHeader("INVENTORY MANAGEMENT");
-            System.out.println("  1. Restock / Adjust / Stock Movement History");
-            System.out.println("  2. View Low-Stock Alerts");
-            System.out.println("  3. View Stocks");
-            System.out.println("  4. Stock Summary / Most-Stocked Variants");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n===== INVENTORY MANAGEMENT =====");
+            System.out.println("1. Restock / Adjust / Stock Movement History");
+            System.out.println("2. View Low-Stock Alerts");
+            System.out.println("3. View Stocks");
+            System.out.println("4. Stock Summary / Most-Stocked Variants");
+            System.out.println("0. Back");
 
             int choice = readChoice();
             switch (choice) {

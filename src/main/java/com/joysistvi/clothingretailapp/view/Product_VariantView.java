@@ -34,10 +34,11 @@ public class Product_VariantView {
     // Displays and handles the product variant menu.
     public void handleMenu() {
         while (true) {
-            ConsoleOutput.menuHeader("PRODUCT CATALOG");
-            System.out.println("  1. Browse All Items");
-            System.out.println("  2. Search by Product, SKU, Size or Color");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n=== PRODUCT CATALOG ===");
+            System.out.println("1. Browse All Items");
+            System.out.println("2. Search by Product, SKU, Size or Color");
+            System.out.println("0. Back");
 
             ConsoleOutput.inputDivider();
             Integer choice = input.integerOrNull("Choose an option: ");

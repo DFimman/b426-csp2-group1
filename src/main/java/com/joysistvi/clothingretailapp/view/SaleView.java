@@ -49,11 +49,12 @@ public class SaleView {
     // The authenticated user ID must come from the login session, never from this menu.
     public void handleMenu(int authenticatedUserId) {
         while (true) {
-            ConsoleOutput.menuHeader("SALES / CHECKOUT");
-            System.out.println("  1. New cash sale");
-            System.out.println("  2. Sales history");
-            System.out.println("  3. Reprint receipt");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n=== SALES / CHECKOUT ===");
+            System.out.println("1. New cash sale");
+            System.out.println("2. Sales history");
+            System.out.println("3. Reprint receipt");
+            System.out.println("0. Back");
             try {
                 int choice = input.menuChoice("Select: ");
                 switch (choice) {
@@ -163,12 +164,13 @@ public class SaleView {
     // Lets the Cashier prepare, review, remove or clear items before checkout.
     public void manageCart() {
         while (true) {
-            ConsoleOutput.menuHeader("MANAGE CART");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n=== MANAGE CART ===");
             printCart();
-            System.out.println("  1. Add Item");
-            System.out.println("  2. Remove Item");
-            System.out.println("  3. Clear Cart");
-            System.out.println("\n  0. Back");
+            System.out.println("1. Add Item");
+            System.out.println("2. Remove Item");
+            System.out.println("3. Clear Cart");
+            System.out.println("0. Back");
             try {
                 int choice = input.menuChoice("Select: ");
                 switch (choice) {

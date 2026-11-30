@@ -30,11 +30,12 @@ public class StockMovementView {
     // Displays and handles the stock movement menu.
     public void handleMenu(int authenticatedAdminId) {
         while (true) {
-            ConsoleOutput.menuHeader("STOCK MOVEMENTS");
-            System.out.println("  1. Restock variant");
-            System.out.println("  2. Adjust variant stock (+/-)");
-            System.out.println("  3. View movement history");
-            System.out.println("\n  0. Back");
+            ConsoleOutput.clearScreen();
+            System.out.println("\n=== STOCK MOVEMENTS (ADMIN) ===");
+            System.out.println("1. Restock variant");
+            System.out.println("2. Adjust variant stock (+/-)");
+            System.out.println("3. View movement history");
+            System.out.println("0. Back");
             try {
                 int choice = input.menuChoice("Select: ");
                 switch (choice) {
